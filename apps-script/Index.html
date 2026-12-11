@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,300..500,0..1,0&display=block" rel="stylesheet">
+<style>
+:root{--bg:#f4f5f6;--panel:#fff;--ink:#1c2328;--ink2:#59636a;--ink3:#8a939a;--line:#e3e6e9;--line2:#cdd2d7;--soft:#eef1f4;--acc:#3d4852;--acc-ink:#fff;--sel:#2f62b5;--sel-soft:#e7eefb;--ok:#0a7d1d;--ok-soft:#e3f4e6;--warn:#8a5a00;--warn-soft:#fff3d6;--crit:#c0392b;--crit-soft:#fde4e2;--r:12px;--font:"Overpass",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;line-height:1.15;font-weight:800;text-wrap:balance}h1{font-size:clamp(26px,4vw,34px)}h2{font-size:22px}h3{font-size:18px;font-weight:700}
+p{margin:0 0 .7em}button,input,textarea,select{font:inherit;color:inherit}
+.ms{font-family:"Material Symbols Outlined";font-weight:normal;font-style:normal;font-size:22px;line-height:1;display:inline-block;white-space:nowrap;-webkit-font-feature-settings:"liga";font-feature-settings:"liga";font-variation-settings:"FILL" 0,"wght" 400,"GRAD" 0,"opsz" 24;vertical-align:-5px;overflow:hidden;width:1em;flex:none}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px}.wide{max-width:1120px}
+.top{position:sticky;top:0;z-index:10;background:rgba(244,245,246,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .bar{display:flex;align-items:center;gap:12px;min-height:58px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}.brand small{color:var(--ink2);font-weight:600;font-size:14px}
+.brand svg{width:28px;height:28px}
+.grow{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);cursor:pointer;font-weight:700;font-size:16px;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--ink2)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}.btn.pri:hover{filter:brightness(1.12)}
+.btn.ghost{background:transparent;border-color:transparent}.btn.sm{min-height:38px;padding:0 13px;font-size:14px}.btn.danger{color:var(--crit);border-color:#efc2bd}
+.btn.big{min-height:56px;font-size:18px;padding:0 26px}
+:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.muted{color:var(--ink2)}.small{font-size:14px}.tiny{font-size:13px}.num{font-variant-numeric:tabular-nums}
+input[type=text],input[type=password],input[type=search],textarea,select{width:100%;min-height:48px;border:1px solid var(--line2);border-radius:10px;background:var(--panel);padding:10px 14px;font-size:17px}
+textarea{min-height:200px;resize:vertical;font-size:15px;line-height:1.5}
+label.f{display:grid;gap:6px;font-size:14px;font-weight:700;color:var(--ink2)}
+.note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:10px;background:var(--soft);font-size:15px}
+.note.warn{background:var(--warn-soft);color:#5c3d00}.note.crit{background:var(--crit-soft);color:#7d1f15}.note.ok{background:var(--ok-soft);color:#0b4d17}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:700;border:1px solid var(--line2);background:var(--panel);white-space:nowrap}
+.chip.ok{background:var(--ok-soft);border-color:#bfe3c6;color:#0b4d17}.chip.run{background:var(--sel-soft);border-color:#c5d5f2;color:#1e4687}.chip.off{background:var(--soft);color:var(--ink2)}
+.stack{display:grid;gap:14px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.center{min-height:calc(100vh - 60px);display:grid;place-items:center;padding:28px 0}
+.spin{width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* --- alumnat --- */
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.nm{position:relative;display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line2);background:var(--panel);cursor:pointer;text-align:left;font-weight:700;font-size:16px;line-height:1.2;transition:border-color .12s,background .12s,transform .08s}
+.nm:hover{border-color:var(--ink3)}.nm:active{transform:scale(.98)}
+.nm .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--ink2);font-size:13px;font-weight:800;flex:none}
+.nm[aria-pressed=true]{border-color:var(--sel);background:var(--sel-soft);box-shadow:inset 0 0 0 1px var(--sel)}
+.nm[aria-pressed=true] .av{background:var(--sel);color:#fff}
+.nm[disabled]{opacity:.4;cursor:not-allowed}
+.qhead{padding:18px 0 8px}
+.prog{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:8px 0 4px}.prog i{display:block;height:100%;background:var(--acc);border-radius:3px;transition:width .3s}
+.qtitle{font-size:clamp(24px,4.4vw,32px);font-weight:800;line-height:1.12;margin:6px 0 8px}
+.qtext{font-size:18px;color:var(--ink2);max-width:62ch}
+.counter{display:flex;gap:6px;align-items:center;font-weight:700;font-size:15px}
+.counter i{width:12px;height:12px;border-radius:50%;border:2px solid var(--sel);display:inline-block}.counter i.on{background:var(--sel)}
+.foot{position:sticky;bottom:0;background:rgba(244,245,246,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:12px 0;margin-top:18px;z-index:5}
+.foot .wrap{display:flex;gap:10px;align-items:center}
+.opts{display:grid;gap:10px;max-width:520px}
+.opt{display:flex;align-items:center;gap:14px;min-height:60px;padding:10px 18px;border-radius:12px;border:1.5px solid var(--line2);background:var(--panel);cursor:pointer;text-align:left;font-weight:700;font-size:17px}
+.opt .dotv{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink3);flex:none;display:grid;place-items:center}
+.opt[aria-pressed=true]{border-color:var(--sel);background:var(--sel-soft)}.opt[aria-pressed=true] .dotv{border-color:var(--sel);background:var(--sel);box-shadow:inset 0 0 0 4px var(--sel-soft)}
+.save{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ink2)}
+.pin{display:flex;gap:10px;justify-content:center;margin:18px 0}
+.pin input{width:64px;height:72px;text-align:center;font-size:32px;font-weight:800;border:1.5px solid var(--line2);border-radius:12px;padding:0}
+.codein{font-size:34px!important;letter-spacing:.25em;text-align:center;text-transform:uppercase;font-weight:800;min-height:72px!important}
+.inter{max-width:560px;margin:0 auto;text-align:center}.inter .ms{font-size:44px;width:auto;color:var(--ink2);margin-bottom:10px}
+/* --- docent --- */
+.tbl{width:100%;border-collapse:collapse}.tbl td,.tbl th{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}.tbl th{font-size:13px;color:var(--ink2)}
+.tbl tr.click{cursor:pointer}.tbl tr.click:hover td{background:var(--soft)}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}.kpi b{display:block;font-size:30px;font-weight:800;line-height:1.1}.kpi span{font-size:13px;color:var(--ink2);font-weight:700}
+.choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.ch{display:grid;gap:4px;text-align:left;padding:14px 16px;border:1.5px solid var(--line2);border-radius:12px;background:var(--panel);cursor:pointer}
+.ch b{font-size:16px}.ch span{font-size:14px;color:var(--ink2)}
+.ch[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.mini{height:6px;width:90px;border-radius:3px;background:var(--line);overflow:hidden;display:inline-block;vertical-align:middle}.mini i{display:block;height:100%;background:var(--acc)}
+.proj{position:fixed;inset:0;background:#fff;z-index:50;display:grid;place-items:center;padding:24px;overflow:auto}
+.proj .in{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center;max-width:1100px}
+.proj .code{font-size:clamp(56px,9vw,120px);font-weight:800;letter-spacing:.12em;line-height:1}
+.proj ol{font-size:clamp(18px,2vw,24px);padding-left:1.2em}
+#qr{background:#fff;padding:14px;border-radius:12px;border:1px solid var(--line)}#qr img,#qr canvas{display:block;width:min(42vw,380px)!important;height:auto!important}
+@media(max-width:760px){.proj .in{grid-template-columns:1fr;text-align:center}#qr{justify-self:center}#qr img,#qr canvas{width:70vw!important}}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.acard{border:1.5px dashed var(--line2);border-radius:10px;padding:14px;break-inside:avoid;background:#fff}
+.acard b{font-size:18px}.acard .p{font-size:30px;font-weight:800;letter-spacing:.2em;margin-top:4px}
+dialog{border:0;border-radius:14px;padding:0;max-width:min(520px,94vw);width:100%;box-shadow:0 20px 60px rgba(0,0,0,.28)}
+dialog::backdrop{background:rgba(20,24,27,.45)}
+.dh{padding:20px 22px 8px}.db{padding:4px 22px 18px}.df{display:flex;gap:10px;justify-content:flex-end;padding:0 22px 20px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;border-radius:10px;z-index:60;font-size:15px;max-width:92vw}
+.credit{max-width:860px;margin:28px auto 0;padding:14px 18px 26px;font-size:12.5px;line-height:1.5;color:var(--ink3);text-align:center}.credit p{margin:8px 0 0}.tlink{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;color:var(--ink2);font-weight:700;font-size:14px;text-decoration:none;border:1px solid transparent}.tlink:hover{border-color:var(--line2);background:var(--panel)}
+.hasfoot .center{min-height:calc(100vh - 190px)}
+@media print{.credit{display:none}body{background:#fff}.noprint,.top,.foot{display:none!important}.printonly{display:block!important}.acard{border-color:#999}}
+.printonly{display:none}
+@media(max-width:600px){.brand small{display:none}.names{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
+</style>
+</head>
+<body>
+<header class="top noprint">
+  <div class="wrap wide bar">
+    <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".25"/><path d="M8 20 L15 9 L24 13 L19 24 Z M15 9 L19 24" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="20" r="3" fill="#3f6fb8"/><circle cx="15" cy="9" r="3.4" fill="#2e9e6e"/><circle cx="24" cy="13" r="2.8" fill="#c9782a"/><circle cx="19" cy="24" r="2.6" fill="#3d4852"/></svg><span>CSEC <small id="sub"></small></span></div>
+    <div class="grow"></div>
+    <div id="topRight" class="row"></div>
+  </div>
+</header>
+<main id="app"><div class="center"><div class="spin" aria-label="Carregant"></div></div></main>
+<dialog id="dlg"><div class="dh"><h3 id="dlgT"></h3></div><div class="db" id="dlgB"></div><div class="df" id="dlgF"></div></dialog>
+
+<script>window.BOOT = <?!= boot ?>;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function () {
+'use strict';
+var B = window.BOOT || {};
+var $ = function (s, el) { return (el || document).querySelector(s); };
+var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
+var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+var ms = function (n) { return '<span class="ms" aria-hidden="true">' + n + '</span>'; };
+var app = $('#app');
+var CREDIT = "CSEC no és una eina oficial dels autors del CESC. L'ha digitalitzada, amb l'ajuda de la IA, Víctor Moreno de la Torre, psicòleg i orientador educatiu: reprodueix el qüestionari CESC de Jordi Collell i Carme Escudé i el complementa.";
+function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+function sstore(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { return null; } }
+function toast(msg) { var t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 3800); }
+
+/* Crida al servidor amb promesa. Si falla la xarxa, rebutja amb {network:true}. */
+function call(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  return new Promise(function (resolve, reject) {
+    var r = google.script.run.withSuccessHandler(function (res) { resolve(res || { ok: false, error: 'Resposta buida.' }); }).withFailureHandler(function (err) { reject({ network: true, message: (err && err.message) || String(err) }); });
+    r[fn].apply(r, args);
+  });
+}
+function callRetry(fn, args, tries) {
+  tries = tries || 4;
+  return call.apply(null, [fn].concat(args)).then(function (res) {
+    if (!res.ok && res.code === 'BUSY' && tries > 1) return wait(700 + Math.random() * 900).then(function () { return callRetry(fn, args, tries - 1); });
+    return res;
+  }, function (err) {
+    if (tries > 1) return wait(1200 * (5 - tries) + Math.random() * 800).then(function () { return callRetry(fn, args, tries - 1); });
+    throw err;
+  });
+}
+function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function modal(title, html, buttons) {
+  return new Promise(function (resolve) {
+    var d = $('#dlg'); $('#dlgT').textContent = title; $('#dlgB').innerHTML = html;
+    $('#dlgF').innerHTML = buttons.map(function (b, i) { return '<button class="btn ' + (b.cls || '') + '" data-i="' + i + '" type="button">' + esc(b.t) + '</button>'; }).join('');
+    $$('#dlgF button').forEach(function (b) { b.onclick = function () { d.close(); resolve(buttons[+b.dataset.i].v); }; });
+    d.oncancel = function () { resolve(null); };
+    d.showModal();
+  });
+}
+function footHTML(kind) {
+  if (!kind) return '';
+  return '<footer class="credit">' + (kind === 'student' ? '<a class="tlink" href="' + esc(B.url + '?docent') + '" target="_top">' + ms('school') + 'Soc docent</a>' : '') + '<p>' + esc(CREDIT) + '</p></footer>';
+}
+function screen(html, foot) { app.className = foot ? 'hasfoot' : ''; app.innerHTML = html + footHTML(foot); window.scrollTo(0, 0); var h = app.querySelector('h1,h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
+function errorScreen(title, msg, action) {
+  screen('<div class="wrap"><div class="center"><div class="inter card" style="padding:32px">' + ms('info') + '<h2>' + esc(title) + '</h2><p class="muted" style="margin-top:10px">' + esc(msg) + '</p>' + (action ? '<button class="btn pri" id="errBtn" type="button" style="margin-top:8px">' + esc(action.t) + '</button>' : '') + '</div></div></div>');
+  if (action) $('#errBtn').onclick = action.fn;
+  app.className = 'hasfoot'; app.insertAdjacentHTML('beforeend', footHTML(B.view === 'teacher' ? 'teacher' : 'student'));
+}
+function initials(n) { var p = String(n).trim().split(/\s+/); return ((p[0] || '')[0] || '') + ((p[1] || '')[0] || ''); }
+
+/* ====================================================================== ALUMNAT */
+var S = { code: B.code || '', session: null, me: null, token: null, answers: {}, keys: [], pos: 0, queue: [], saving: false, allowed: 1, poll: null, picked: [] };
+function deviceId() {
+  var d = store('cesc_dev');
+  if (!d || d.length < 16) { var a = new Uint8Array(12); (window.crypto || window.msCrypto).getRandomValues(a); d = Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); store('cesc_dev', d); }
+  return d;
+}
+function studentStart() {
+  $('#sub').textContent = 'Qüestionari';
+  var saved = S.code && store('cesc_tok_' + S.code);
+  if (saved) {
+    call('stResume', saved).then(function (r) {
+      if (r.ok) { S.token = saved; afterLogin(r.session, r); return; }
+      store('cesc_tok_' + S.code, null);
+      if (r.code === 'DONE') return doneScreen(true);
+      S.code ? join(S.code) : codeScreen();
+    }, function () { S.code ? join(S.code) : codeScreen(); });
+    return;
+  }
+  S.code ? join(S.code) : codeScreen();
+}
+function codeScreen(err) {
+  screen('<div class="wrap"><div class="center"><form class="card stack" id="cf" style="max-width:440px;width:100%;padding:28px"><h1>Entra al qüestionari</h1><p class="muted">Escriu el codi que veus a la pantalla de la classe.</p><input class="codein" id="code" type="text" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Codi de la sessió" value="' + esc(S.code) + '">' + (err ? '<div class="note crit">' + ms('error') + '<span>' + esc(err) + '</span></div>' : '') + '<button class="btn pri big" type="submit">Continuar ' + ms('arrow_forward') + '</button></form></div></div>', 'student');
+  $('#code').focus();
+  $('#cf').onsubmit = function (e) { e.preventDefault(); var c = $('#code').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length < 4) return; join(c); };
+}
+function join(code) {
+  screen('<div class="center"><div class="spin" aria-label="Carregant"></div></div>');
+  callRetry('stJoin', [code]).then(function (r) {
+    if (!r.ok) { if (r.code === 'CLOSED') return errorScreen('Qüestionari tancat', r.error); return codeScreen(r.error); }
+    S.code = r.session.code; S.session = r.session; whoScreen();
+  }, function () { codeScreen('No hi ha connexió. Comprova la xarxa i torna-ho a provar.'); });
+}
+function whoScreen() {
+  var s = S.session;
+  var list = s.roster.slice().sort(function (a, b) { return a.nom.localeCompare(b.nom, 'ca'); });
+  screen('<div class="wrap"><div class="qhead"><p class="muted small" style="margin:0">' + esc(s.group) + '</p><h1>Qui ets?</h1><p class="muted" style="margin-top:6px">Toca el teu nom.</p></div>' + (list.length > 16 ? '<input type="search" id="find" placeholder="Busca el teu nom" aria-label="Busca el teu nom" style="margin-bottom:12px">' : '') + '<div class="names" id="names">' + list.map(function (p) { return '<button class="nm" type="button" data-n="' + p.num + '"><span class="av">' + esc(initials(p.nom)) + '</span><span>' + esc(p.nom) + '</span></button>'; }).join('') + '</div><div style="height:28px"></div></div>', 'student');
+  var f = $('#find'); if (f) f.oninput = function () { var q = f.value.toLowerCase(); $$('#names .nm').forEach(function (b) { b.hidden = q && b.textContent.toLowerCase().indexOf(q) < 0; }); };
+  $$('#names .nm').forEach(function (b) { b.onclick = function () { var p = s.roster.filter(function (x) { return x.num === +b.dataset.n; })[0]; confirmWho(p); }; });
+}
+function confirmWho(p) {
+  var s = S.session;
+  if (s.ident === 'codi') return pinScreen(p);
+  modal('Ets ' + p.nom + '?', '<p class="muted">Comprova que és el teu nom abans de continuar.</p>', [{ t: 'No', v: false }, { t: 'Sí, sóc jo', v: true, cls: 'pri' }]).then(function (y) { if (y) login(p, ''); });
+}
+function pinScreen(p, err) {
+  screen('<div class="wrap"><div class="center"><form class="card stack" id="pf" style="max-width:440px;width:100%;padding:28px;text-align:center"><p class="muted small" style="margin:0">Hola,</p><h1>' + esc(p.nom) + '</h1><p class="muted">Escriu el teu codi personal de 4 xifres.</p><div class="pin">' + [0, 1, 2, 3].map(function (i) { return '<input inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="one-time-code" aria-label="Xifra ' + (i + 1) + '" data-i="' + i + '">'; }).join('') + '</div>' + (err ? '<div class="note crit" style="text-align:left">' + ms('error') + '<span>' + esc(err) + '</span></div>' : '') + '<button class="btn pri big" type="submit">Entrar</button><button class="btn ghost" type="button" id="back">No sóc jo</button></form></div></div>');
+  var ins = $$('.pin input');
+  ins.forEach(function (inp, i) {
+    inp.oninput = function () { inp.value = inp.value.replace(/\D/g, '').slice(-1); if (inp.value && i < 3) ins[i + 1].focus(); if (ins.every(function (x) { return x.value; })) $('#pf').requestSubmit ? $('#pf').requestSubmit() : $('#pf').onsubmit(new Event('submit')); };
+    inp.onkeydown = function (e) { if (e.key === 'Backspace' && !inp.value && i > 0) ins[i - 1].focus(); };
+    inp.onpaste = function (e) { var t = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 4); if (t.length === 4) { e.preventDefault(); t.split('').forEach(function (d, k) { ins[k].value = d; }); $('#pf').requestSubmit(); } };
+  });
+  ins[0].focus();
+  $('#back').onclick = whoScreen;
+  $('#pf').onsubmit = function (e) { e.preventDefault(); var pin = ins.map(function (x) { return x.value; }).join(''); if (pin.length === 4) login(p, pin); };
+}
+function login(p, pin) {
+  screen('<div class="center"><div class="spin" aria-label="Entrant"></div></div>');
+  callRetry('stLogin', [S.code, p.num, pin, deviceId()]).then(function (r) {
+    if (!r.ok) {
+      if (r.code === 'BADPIN' || r.code === 'LOCKED') return pinScreen(p, r.error);
+      if (r.code === 'DONE') return doneScreen(true);
+      return errorScreen('No s\'ha pogut entrar', r.error, { t: 'Tornar', fn: whoScreen });
+    }
+    S.token = r.token; store('cesc_tok_' + S.code, r.token);
+    afterLogin(S.session, r);
+  }, function () { errorScreen('Sense connexió', 'Comprova la xarxa i torna-ho a provar.', { t: 'Tornar a provar', fn: function () { login(p, pin); } }); });
+}
+function afterLogin(session, r) {
+  S.session = session; S.me = { num: r.num, nom: r.nom }; S.answers = r.answers || {}; S.allowed = r.item || 1;
+  S.keys = session.items.map(function (i) { return { k: 'P' + i.n, type: 'nom', it: i }; }).concat(session.self.map(function (s) { return { k: s.k, type: 'self', it: s }; }));
+  S.queue = store('cesc_q_' + S.code + '_' + r.num) || [];
+  $('#sub').textContent = session.group;
+  renderSave(); flush();
+  if (session.pace === 'sincro') startPoll();
+  var first = S.keys.findIndex(function (k) { return S.answers[k.k] == null; });
+  var started = Object.keys(S.answers).length > 0;
+  introScreen(first < 0 ? S.keys.length : first, started);
+}
+function introScreen(resumeAt, resuming) {
+  var s = S.session, n = s.items.length, mins = s.self.length ? 30 : 20;
+  screen('<div class="wrap"><div class="center"><div class="card stack" style="max-width:600px;padding:28px"><p class="muted small" style="margin:0">' + esc(s.group) + '</p><h1>Hola, ' + esc(S.me.nom) + '</h1>' + (resuming ? '<div class="note ok">' + ms('history') + '<span>Ja havies començat. Continuaràs on ho havies deixat.</span></div>' : '') +
+    '<ul style="margin:0;padding-left:20px;display:grid;gap:8px"><li>Respondràs ' + n + ' preguntes sobre com és la vida a la classe' + (s.self.length ? ' i ' + s.self.length + ' sobre tu' : '') + '. Trigaràs uns ' + mins + ' minuts.</li><li>A cada pregunta, tria <b>tres companys o companyes</b>. No et pots triar a tu mateix.</li><li>Les respostes són <b>confidencials</b>: només les veuran el tutor o la tutora i l\'equip d\'orientació.</li><li>Pensa-hi bé, però sense pressa. Pots tornar enrere per canviar una resposta.</li>' + (s.pace === 'sincro' ? '<li>Anirem tots alhora: el docent indicarà quan es passa a la pregunta següent.</li>' : '') + '</ul>' +
+    '<button class="btn pri big" id="go" type="button">' + (resuming ? 'Continuar' : 'Començar') + ' ' + ms('arrow_forward') + '</button></div></div></div>');
+  $('#go').onclick = function () { S.pos = resumeAt || 0; showItem(); };
+}
+var BREAKS = { P9: ['visibility', 'Ara canviem de pregunta', 'Fins ara has pensat en els companys que fan coses. Ara pensaràs en aquells a qui els passen coses.'], P13: ['groups', 'Unes preguntes més', 'Ara unes preguntes més sobre el que passa al grup.'], A1: ['person', 'Ara, sobre tu', 'Les últimes preguntes són sobre tu. Marca una sola opció a cada una. Pensa en aquest trimestre.'] };
+var seenBreak = {};
+function showItem() {
+  var K = S.keys[S.pos];
+  if (!K) return finishScreen();
+  if (S.session.pace === 'sincro' && S.pos + 1 > S.allowed) return waitScreen();
+  if (BREAKS[K.k] && !seenBreak[K.k]) {
+    seenBreak[K.k] = 1;
+    var b = BREAKS[K.k];
+    screen('<div class="wrap"><div class="center"><div class="inter card" style="padding:32px">' + ms(b[0]) + '<h2>' + esc(b[1]) + '</h2><p class="muted" style="margin-top:10px">' + esc(b[2]) + '</p><button class="btn pri big" id="go" type="button" style="margin-top:6px">D\'acord ' + ms('arrow_forward') + '</button></div></div></div>');
+    $('#go').onclick = showItem; return;
+  }
+  K.type === 'nom' ? nomItem(K) : selfItem(K);
+}
+function headHTML(K) {
+  var tot = S.keys.length, done = S.pos;
+  return '<div class="qhead"><div class="row" style="justify-content:space-between"><span class="small muted">Pregunta ' + (S.pos + 1) + ' de ' + tot + '</span><span class="save" id="saveSt"></span></div><div class="prog"><i style="width:' + Math.round(done / tot * 100) + '%"></i></div>';
+}
+function speakBtn(text) { return ('speechSynthesis' in window) ? '<button class="btn sm" type="button" id="say" data-t="' + esc(text) + '">' + ms('volume_up') + 'Escoltar</button>' : ''; }
+function bindSpeak() { var b = $('#say'); if (!b) return; b.onclick = function () { try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(b.dataset.t); u.lang = 'ca-ES'; var v = speechSynthesis.getVoices().filter(function (x) { return /^ca/i.test(x.lang); })[0]; if (v) u.voice = v; u.rate = 0.95; speechSynthesis.speak(u); } catch (e) { } }; }
+function nomItem(K) {
+  var it = K.it, prev = S.answers[K.k];
+  S.picked = Array.isArray(prev) ? prev.filter(function (x) { return x > 0; }).slice() : [];
+  var others = S.session.roster.filter(function (p) { return p.num !== S.me.num; }).sort(function (a, b) { return a.nom.localeCompare(b.nom, 'ca'); });
+  screen('<div class="wrap">' + headHTML(K) + '<div class="qtitle">' + esc(it.short) + '</div><p class="qtext">' + esc(it.text) + '</p><div class="row" style="justify-content:space-between;margin:6px 0 14px"><div class="counter" id="cnt" aria-live="polite"></div>' + speakBtn(it.short + '. ' + it.text) + '</div></div>' +
+    '<div class="wrap">' + (others.length > 18 ? '<input type="search" id="find" placeholder="Busca un nom" aria-label="Busca un nom" style="margin-bottom:12px">' : '') + '<div class="names" id="names" role="group" aria-label="Companys">' + others.map(function (p) { return '<button class="nm" type="button" data-n="' + p.num + '" aria-pressed="false"><span class="av">' + esc(initials(p.nom)) + '</span><span>' + esc(p.nom) + '</span></button>'; }).join('') + '</div></div>' +
+    '<div class="foot"><div class="wrap"><button class="btn" id="prev" type="button"' + (S.pos === 0 ? ' disabled' : '') + '>' + ms('arrow_back') + '<span class="sr">Enrere</span></button><div class="grow"></div><button class="btn pri big" id="next" type="button">Següent ' + ms('arrow_forward') + '</button></div></div>');
+  bindSpeak();
+  var f = $('#find'); if (f) f.oninput = function () { var q = f.value.toLowerCase(); $$('#names .nm').forEach(function (b) { b.hidden = q && b.textContent.toLowerCase().indexOf(q) < 0; }); };
+  function paint() {
+    $$('#names .nm').forEach(function (b) { var on = S.picked.indexOf(+b.dataset.n) >= 0; b.setAttribute('aria-pressed', String(on)); b.disabled = !on && S.picked.length >= 3; var av = b.querySelector('.av'); av.textContent = on ? String(S.picked.indexOf(+b.dataset.n) + 1) : initials(b.textContent.trim()); });
+    $('#cnt').innerHTML = [0, 1, 2].map(function (i) { return '<i class="' + (i < S.picked.length ? 'on' : '') + '"></i>'; }).join('') + '<span style="margin-left:6px">' + S.picked.length + ' de 3</span>';
+    renderSave();
+  }
+  $$('#names .nm').forEach(function (b) { b.onclick = function () { var n = +b.dataset.n, i = S.picked.indexOf(n); if (i >= 0) S.picked.splice(i, 1); else if (S.picked.length < 3) S.picked.push(n); paint(); }; });
+  paint();
+  $('#prev').onclick = function () { if (S.pos > 0) { commitNom(K, false); S.pos--; showItem(); } };
+  $('#next').onclick = function () {
+    if (S.picked.length === 3) { commitNom(K, true); S.pos++; return showItem(); }
+    var zero = S.picked.length === 0;
+    modal(zero ? 'No has triat ningú' : 'Has triat ' + S.picked.length + ' de 3', zero ? '<p>Pensa-hi una mica més. Si de debò no hi ha ningú que encaixi, ho pots indicar.</p>' : '<p>Segur que no en trobes cap més? Pensa-hi una mica abans de continuar.</p>',
+      [{ t: 'Tornar a mirar', v: false }, { t: zero ? 'No n\'hi ha cap' : 'Continuar', v: true, cls: 'pri' }]).then(function (y) { if (!y) return; commitNom(K, true, zero); S.pos++; showItem(); });
+  };
+}
+function commitNom(K, force, none) {
+  var vals = none ? [0] : S.picked.slice();
+  if (!force && !vals.length) return;
+  var prev = JSON.stringify(S.answers[K.k] || null);
+  S.answers[K.k] = vals;
+  if (JSON.stringify(vals) !== prev) enqueue(K.k, vals);
+}
+function selfItem(K) {
+  var it = K.it, cur = S.answers[K.k];
+  screen('<div class="wrap">' + headHTML(K) + '<div class="qtitle" style="font-size:clamp(22px,3.6vw,28px)">' + esc(it.text) + '</div><div class="row" style="margin:4px 0 14px">' + speakBtn(it.text) + '</div><div class="opts" role="radiogroup" aria-label="Resposta">' + it.scale.map(function (l, i) { return '<button class="opt" type="button" role="radio" data-v="' + i + '" aria-pressed="' + (cur === i) + '" aria-checked="' + (cur === i) + '"><span class="dotv"></span>' + esc(l) + '</button>'; }).join('') + '</div></div>' +
+    '<div class="foot"><div class="wrap"><button class="btn" id="prev" type="button">' + ms('arrow_back') + '<span class="sr">Enrere</span></button><div class="grow"></div><button class="btn pri big" id="next" type="button"' + (cur == null ? ' disabled' : '') + '>Següent ' + ms('arrow_forward') + '</button></div></div>');
+  bindSpeak(); renderSave();
+  $$('.opt').forEach(function (b) { b.onclick = function () { cur = +b.dataset.v; $$('.opt').forEach(function (x) { var on = +x.dataset.v === cur; x.setAttribute('aria-pressed', String(on)); x.setAttribute('aria-checked', String(on)); }); $('#next').disabled = false; }; });
+  $('#prev').onclick = function () { if (cur != null && cur !== S.answers[K.k]) { S.answers[K.k] = cur; enqueue(K.k, cur); } S.pos--; showItem(); };
+  $('#next').onclick = function () { if (cur == null) return; if (cur !== S.answers[K.k]) { S.answers[K.k] = cur; enqueue(K.k, cur); } S.pos++; showItem(); };
+}
+function waitScreen() {
+  screen('<div class="wrap"><div class="center"><div class="inter card" style="padding:32px"><div class="spin" style="margin:0 auto 16px"></div><h2>Espera un moment</h2><p class="muted" style="margin-top:10px">La pregunta següent apareixerà quan el docent ho indiqui.</p><button class="btn" id="prev" type="button">' + ms('arrow_back') + 'Revisar l\'anterior</button></div></div></div>');
+  $('#prev').onclick = function () { S.pos = Math.max(0, S.pos - 1); showItem(); };
+}
+function startPoll() {
+  if (S.poll) return;
+  S.poll = setInterval(function () {
+    call('stState', S.code).then(function (r) {
+      if (!r.ok) return;
+      if (!r.open) { clearInterval(S.poll); S.poll = null; return; }
+      var was = S.allowed; S.allowed = r.item;
+      if (r.item > was && $('#app .spin') && S.keys[S.pos] && S.pos + 1 <= S.allowed) showItem();
+    }, function () { });
+  }, 3000);
+}
+/* Cua de desat: cada resposta s'envia en segon pla; si falla la connexió es reintenta i no es perd. */
+function enqueue(k, v) { S.queue = S.queue.filter(function (q) { return q.k !== k; }); S.queue.push({ k: k, v: v, p: S.pos + 1 }); persistQ(); renderSave(); flush(); }
+function persistQ() { store('cesc_q_' + S.code + '_' + (S.me && S.me.num), S.queue.length ? S.queue : null); }
+var backoff = 0;
+function flush() {
+  if (S.saving || !S.queue.length || !S.token) return renderSave();
+  S.saving = true; renderSave();
+  var q = S.queue[0];
+  call('stSave', S.token, q.k, q.v, q.p).then(function (r) {
+    S.saving = false;
+    if (r.ok) { backoff = 0; S.queue.shift(); persistQ(); renderSave(); return flush(); }
+    if (r.code === 'BUSY') return retryLater();
+    if (r.code === 'WAIT') { S.queue.shift(); S.queue.push(q); persistQ(); return setTimeout(flush, 3000); }
+    S.queue = []; persistQ();
+    if (r.code === 'CLOSED') return errorScreen('Qüestionari tancat', r.error);
+    if (r.code === 'DONE') return doneScreen(true);
+    store('cesc_tok_' + S.code, null);
+    errorScreen('Cal tornar a entrar', r.error, { t: 'Tornar a entrar', fn: function () { join(S.code); } });
+  }, function () { S.saving = false; retryLater(); });
+}
+function retryLater() { backoff = Math.min(backoff + 1, 6); renderSave(); setTimeout(flush, Math.min(15000, 800 * Math.pow(1.7, backoff))); }
+function renderSave() {
+  var el = $('#saveSt'); if (!el) return;
+  if (!S.queue.length) el.innerHTML = ms('cloud_done') + 'Desat';
+  else if (backoff > 1) el.innerHTML = ms('cloud_off') + 'Sense connexió: es desarà sol';
+  else el.innerHTML = ms('cloud_upload') + 'Desant…';
+}
+function finishScreen() {
+  var missing = S.keys.filter(function (k) { return S.answers[k.k] == null; });
+  screen('<div class="wrap"><div class="center"><div class="card stack" style="max-width:560px;padding:28px"><h1>Ja has acabat</h1>' + (missing.length ? '<div class="note warn">' + ms('warning') + '<span>Hi ha ' + missing.length + ' pregunta' + (missing.length === 1 ? '' : 'es') + ' sense resposta. Pots tornar-hi o enviar igualment.</span></div>' : '<p class="muted">Has respost totes les preguntes. Quan enviïs el qüestionari ja no el podràs modificar.</p>') + '<div class="row"><button class="btn" id="prev" type="button">' + ms('arrow_back') + 'Revisar</button><div class="grow"></div><button class="btn pri big" id="send" type="button">Enviar ' + ms('send') + '</button></div><p class="save" id="saveSt"></p></div></div></div>');
+  renderSave();
+  $('#prev').onclick = function () { S.pos = missing.length ? S.keys.indexOf(missing[0]) : S.keys.length - 1; showItem(); };
+  $('#send').onclick = function () {
+    var btn = $('#send'); btn.disabled = true; btn.innerHTML = 'Enviant…';
+    (function go(n) {
+      if (S.queue.length) { flush(); return setTimeout(function () { go(n + 1); }, 700); }
+      callRetry('stFinish', [S.token]).then(function (r) {
+        if (r.ok || r.code === 'DONE') { store('cesc_tok_' + S.code, null); if (S.poll) clearInterval(S.poll); return doneScreen(); }
+        btn.disabled = false; btn.innerHTML = 'Enviar ' + ms('send'); toast(r.error);
+      }, function () { btn.disabled = false; btn.innerHTML = 'Enviar ' + ms('send'); toast('Sense connexió. Torna-ho a provar.'); });
+    })(0);
+  };
+}
+function doneScreen(already) {
+  screen('<div class="wrap"><div class="center"><div class="inter card" style="padding:36px">' + ms('task_alt') + '<h1>Gràcies' + (S.me ? ', ' + esc(S.me.nom) : '') + '</h1><p class="muted" style="margin-top:10px">' + (already ? 'Ja havies enviat el qüestionari.' : 'Les teves respostes s\'han desat correctament.') + ' Ja pots tancar aquesta pàgina.</p></div></div></div>', 'student');
+}
+
+/* ====================================================================== DOCENT */
+var T = { token: sstore('cesc_t') || null, cur: null, timer: null, data: null };
+function teacherStart() {
+  $('#sub').textContent = 'Tauler del docent';
+  if (T.token) return home();
+  call('tAuto').then(function (r) { if (r.ok) { T.token = r.token; sstore('cesc_t', r.token); home(); } else loginScreen(r.code === 'NOPASS' ? 'Encara no s\'ha configurat la clau del docent. Obre el full de càlcul i fes servir el menú CSEC > Configurar la clau del docent.' : ''); }, function () { loginScreen(); });
+}
+function loginScreen(msg) {
+  stopTimer(); $('#topRight').innerHTML = '';
+  screen('<div class="wrap"><div class="center"><form class="card stack" id="lf" style="max-width:420px;width:100%;padding:28px"><h1>Tauler del docent</h1><p class="muted">Escriu la clau del docent. Aquesta pàgina no és per a l\'alumnat.</p><input type="password" id="pw" autocomplete="current-password" aria-label="Clau del docent" placeholder="Clau">' + (msg ? '<div class="note warn">' + ms('lock') + '<span>' + esc(msg) + '</span></div>' : '') + '<button class="btn pri big" type="submit">Entrar</button></form></div></div>', 'teacher');
+  $('#pw').focus();
+  $('#lf').onsubmit = function (e) {
+    e.preventDefault(); var b = $('#lf button'); b.disabled = true;
+    call('tLogin', $('#pw').value).then(function (r) { if (r.ok) { T.token = r.token; sstore('cesc_t', r.token); home(); } else loginScreen(r.error); }, function () { loginScreen('Sense connexió.'); });
+  };
+}
+function tcall(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  return callRetry(fn, [T.token].concat(args)).then(function (r) {
+    if (!r.ok && r.code === 'AUTH') { sstore('cesc_t', null); T.token = null; loginScreen(r.error); throw { handled: true }; }
+    return r;
+  });
+}
+function topTeacher(extra) {
+  $('#topRight').innerHTML = (extra || '') + '<button class="btn sm ghost" id="out" type="button">' + ms('logout') + '<span class="sr">Sortir</span></button>';
+  $('#out').onclick = function () { call('tLogout', T.token); sstore('cesc_t', null); T.token = null; loginScreen(); };
+}
+function stopTimer() { if (T.timer) clearInterval(T.timer); T.timer = null; }
+function fmtDate(ms) { var d = new Date(ms); return d.toLocaleDateString('ca-ES', { day: 'numeric', month: 'short', year: 'numeric' }) + ' ' + d.toLocaleTimeString('ca-ES', { hour: '2-digit', minute: '2-digit' }); }
+function stateChip(st) { return st === 'oberta' ? '<span class="chip run">' + ms('radio_button_checked') + 'Oberta</span>' : st === 'caducada' ? '<span class="chip off">Caducada</span>' : '<span class="chip off">Tancada</span>'; }
+function home() {
+  stopTimer(); T.cur = null; topTeacher();
+  screen('<div class="wrap wide" style="padding-top:26px"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><h1>Sessions</h1><p class="muted" style="margin:6px 0 0">Cada sessió és una aplicació del qüestionari a un grup.</p></div><button class="btn pri" id="new" type="button">' + ms('add') + 'Nova sessió</button></div><div id="list" style="margin-top:18px"><div class="spin"></div></div></div>', 'teacher');
+  $('#new').onclick = newSession;
+  tcall('tList').then(function (r) {
+    if (!r.ok) { $('#list').innerHTML = '<div class="note crit">' + esc(r.error) + '</div>'; return; }
+    if (!r.sessions.length) { $('#list').innerHTML = '<div class="card" style="text-align:center;padding:36px"><p class="muted">Encara no hi ha cap sessió.</p><button class="btn pri" id="new2" type="button">' + ms('add') + 'Crear la primera sessió</button></div>'; $('#new2').onclick = newSession; return; }
+    $('#list').innerHTML = '<div class="card" style="padding:0;overflow-x:auto"><table class="tbl"><thead><tr><th>Grup</th><th>Creada</th><th>Versió</th><th>Estat</th><th>Respostes</th></tr></thead><tbody>' + r.sessions.map(function (s) { return '<tr class="click" data-c="' + esc(s.code) + '"><td><b>' + esc(s.group) + '</b><div class="tiny muted">Codi ' + esc(s.code) + '</div></td><td class="small">' + fmtDate(s.created) + '</td><td class="small">' + (s.version === 'ext' ? 'Ampliat' + (s.self ? ' + autoinforme' : '') : 'CESC original') + '</td><td>' + stateChip(s.state) + '</td><td class="num">' + s.done + ' / ' + s.n + ' <span class="mini"><i style="width:' + Math.round(s.done / Math.max(1, s.n) * 100) + '%"></i></span></td></tr>'; }).join('') + '</tbody></table></div><p class="tiny muted" style="margin-top:10px">Les sessions es tanquen soles al cap de 12 hores. Des del full de càlcul es pot activar l\'esborrat automàtic de les que tenen més de 30 dies.</p>';
+    $$('#list tr.click').forEach(function (tr) { tr.onclick = function () { openSession(tr.dataset.c); }; });
+  }).catch(function (e) { if (!e.handled) $('#list').innerHTML = '<div class="note crit">Sense connexió.</div>'; });
+}
+var NS = { version: 'cesc', self: true, ident: 'codi', pace: 'lliure' };
+function newSession() {
+  stopTimer(); topTeacher('<button class="btn sm ghost" id="bk" type="button">' + ms('arrow_back') + 'Sessions</button>');
+  $('#bk').onclick = home;
+  function ch(group, val, title, desc) { return '<button type="button" class="ch" data-g="' + group + '" data-v="' + val + '" aria-pressed="' + (NS[group] === val) + '"><b>' + title + '</b><span>' + desc + '</span></button>'; }
+  screen('<div class="wrap" style="padding:26px 18px 60px"><h1>Nova sessió</h1><form id="nf" class="stack" style="margin-top:18px">' +
+    '<label class="f">Grup<input type="text" id="g" maxlength="60" placeholder="Per exemple: 1r ESO B" required></label>' +
+    '<div class="stack" style="gap:8px"><span class="small" style="font-weight:700;color:var(--ink2)">Versió del qüestionari</span><div class="choice">' + ch('version', 'cesc', 'CESC original', '12 preguntes · uns 20 minuts. Comparable amb l\'Excel oficial.') + ch('version', 'ext', 'CSEC ampliat', '19 preguntes: rols, ciberassetjament, aïllament i influència · uns 30 minuts.') + '</div><label class="small row" id="selfRow" style="gap:8px"' + (NS.version === 'ext' ? '' : ' hidden') + '><input type="checkbox" id="self"' + (NS.self ? ' checked' : '') + ' style="width:20px;height:20px"> Incloure l\'autoinforme (4 preguntes sobre l\'alumne)</label></div>' +
+    '<div class="stack" style="gap:8px"><span class="small" style="font-weight:700;color:var(--ink2)">Com s\'identifica l\'alumnat</span><div class="choice">' + ch('ident', 'codi', 'Codi personal (recomanat)', 'Cada alumne tria el seu nom i escriu un codi de 4 xifres que li doneu en una targeta.') + ch('ident', 'nom', 'Només el nom', 'Més ràpid. Un nom només es pot fer servir des d\'un dispositiu.') + ch('ident', 'google', 'Compte Google del centre', 'Cal el correu de cada alumne a la llista i publicar l\'app per al domini.') + '</div></div>' +
+    '<div class="stack" style="gap:8px"><span class="small" style="font-weight:700;color:var(--ink2)">Ritme</span><div class="choice">' + ch('pace', 'lliure', 'Lliure', 'Cada alumne avança al seu ritme.') + ch('pace', 'sincro', 'Sincronitzat', 'Avanceu tots alhora: vosaltres obriu cada pregunta des del tauler, com al protocol en paper.') + '</div></div>' +
+    '<label class="f">Llista d\'alumnes<textarea id="r" placeholder="Un alumne per línia. Per exemple:&#10;1; Àlex Pujol; N&#10;2; Berta Soler; F&#10;3; Carla Vidal; F"></textarea></label><div class="tiny muted" style="margin-top:-6px">Formats acceptats: «Nom», «Número; Nom», «Nom; gènere (N, F o A)» i, per al mode amb compte Google, «Nom; gènere; correu». També podeu enganxar dues o tres columnes copiades d\'un full de càlcul. Si no hi ha números, s\'assignen per ordre.</div><div id="prev" class="small"></div>' +
+    '<div id="err"></div><div class="row"><button class="btn pri big" type="submit">Crear la sessió</button></div></form></div>', 'teacher');
+  $$('.ch').forEach(function (b) { b.onclick = function () { NS[b.dataset.g] = b.dataset.v; $$('.ch[data-g="' + b.dataset.g + '"]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); $('#selfRow').hidden = NS.version !== 'ext'; }; });
+  $('#r').oninput = function () {
+    var lines = $('#r').value.split(/\r?\n/).filter(function (l) { return l.trim(); });
+    var names = lines.map(function (l) { var f = l.split(/\t|;/).map(function (x) { return x.trim(); }); if (f.length === 1) { var m = l.match(/^(\d{1,2})[.)\-\s]+(.+)$/); if (m) f = [m[1], m[2]]; } if (/^\d{1,2}$/.test(f[0])) f.shift(); return (f[0] || '').toLowerCase(); });
+    var dup = names.filter(function (n, i) { return n && names.indexOf(n) !== i; });
+    $('#prev').innerHTML = lines.length ? '<span class="chip' + (lines.length > 35 || dup.length ? '' : ' ok') + '">' + lines.length + ' alumnes</span>' + (dup.length ? ' <span class="muted">Noms repetits: ' + esc(dup.join(', ')) + '. Afegiu-hi una inicial.</span>' : '') + (lines.length > 35 ? ' <span class="muted">Màxim 35.</span>' : '') : '';
+  };
+  $('#nf').onsubmit = function (e) {
+    e.preventDefault();
+    var b = $('#nf button[type=submit]'); b.disabled = true; b.textContent = 'Creant…'; $('#err').innerHTML = '';
+    tcall('tCreate', { group: $('#g').value, version: NS.version, self: $('#self').checked, ident: NS.ident, pace: NS.pace, roster: $('#r').value }).then(function (r) {
+      if (!r.ok) { $('#err').innerHTML = '<div class="note crit">' + ms('error') + '<span>' + esc(r.error) + '</span></div>'; b.disabled = false; b.textContent = 'Crear la sessió'; return; }
+      openSession(r.code, true);
+    }).catch(function (er) { if (!er.handled) { $('#err').innerHTML = '<div class="note crit">Sense connexió.</div>'; b.disabled = false; b.textContent = 'Crear la sessió'; } });
+  };
+}
+function studentLink(code) { return B.url + '?s=' + encodeURIComponent(code); }
+function openSession(code, fresh) {
+  stopTimer(); T.cur = code;
+  topTeacher('<button class="btn sm ghost" id="bk" type="button">' + ms('arrow_back') + 'Sessions</button>');
+  $('#bk').onclick = home;
+  screen('<div class="wrap wide" style="padding-top:22px" id="sv"><div class="spin"></div></div>', 'teacher');
+  loadSession(fresh);
+  T.timer = setInterval(function () { if (!document.hidden && T.cur === code && !$('#dlg').open && !$('.proj')) loadSession(); }, 5000);
+}
+function loadSession(fresh) {
+  var code = T.cur;
+  tcall('tSession', code).then(function (r) { if (T.cur !== code) return; if (!r.ok) { $('#sv').innerHTML = '<div class="note crit">' + esc(r.error) + '</div>'; return; } T.data = r; renderSession(fresh); }).catch(function () { });
+}
+function renderSession(fresh) {
+  var r = T.data, m = r.meta, st = r.students;
+  var done = st.filter(function (s) { return s.state === 'acabat'; }).length, run = st.filter(function (s) { return s.state === 'en curs'; }).length;
+  var open = m.state === 'oberta';
+  var sync = m.pace === 'sincro' && open ? '<div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between"><div><span class="small muted">Pregunta oberta per a l\'alumnat</span><h2 style="margin-top:2px">' + m.item + ' de ' + m.total + ' · ' + esc((r.items[m.item - 1] || {}).short || '') + '</h2><span class="small muted">' + r.atItem + ' de ' + (done + run) + ' alumnes connectats ja l\'han resposta</span></div><div class="row"><button class="btn" id="ip" type="button"' + (m.item <= 1 ? ' disabled' : '') + '>' + ms('arrow_back') + '<span class="sr">Anterior</span></button><button class="btn pri" id="in" type="button"' + (m.item >= m.total ? ' disabled' : '') + '>Obrir la següent ' + ms('arrow_forward') + '</button></div></div></div>' : '';
+  $('#sv').innerHTML = (fresh ? '<div class="note ok" style="margin-bottom:14px">' + ms('check_circle') + '<span>Sessió creada. Projecteu l\'accés' + (m.ident === 'codi' ? ' i repartiu les targetes amb els codis personals' : '') + '.</span></div>' : '') +
+    '<div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="row" style="gap:8px">' + stateChip(m.state) + '<span class="small muted">' + (m.version === 'ext' ? 'CSEC ampliat' + (m.self ? ' + autoinforme' : '') : 'CESC original') + ' · ' + ({ codi: 'codi personal', nom: 'només nom', google: 'compte Google' }[m.ident]) + ' · ' + (m.pace === 'sincro' ? 'sincronitzat' : 'ritme lliure') + '</span></div><h1 style="margin-top:6px">' + esc(m.group) + '</h1><p class="small muted" style="margin:4px 0 0">Codi <b style="letter-spacing:.08em;color:var(--ink)">' + esc(m.code) + '</b> · creada ' + fmtDate(m.created) + (open ? ' · es tanca sola ' + fmtDate(m.expires) : '') + '</p></div>' +
+    '<div class="row noprint">' + (open ? '<button class="btn pri" id="proj" type="button">' + ms('qr_code_2') + 'Projectar l\'accés</button>' : '') + (m.ident === 'codi' ? '<button class="btn" id="cards" type="button">' + ms('badge') + 'Targetes</button>' : '') + '</div></div>' + sync +
+    '<div class="kp" style="margin-top:16px"><div class="kpi"><span>Han acabat</span><b>' + done + ' <small class="muted" style="font-size:16px">/ ' + m.n + '</small></b></div><div class="kpi"><span>Responent ara</span><b>' + run + '</b></div><div class="kpi"><span>Encara no han entrat</span><b>' + (m.n - done - run) + '</b></div></div>' +
+    '<div class="card" style="margin-top:16px;padding:16px 18px"><h3>Quan hagin acabat</h3><p class="small muted" style="margin:4px 0 12px">Tanqueu la sessió, descarregueu el fitxer i carregueu-lo a CSEC (Dades &gt; Carregar fitxer).</p><div class="row">' +
+    (open ? '<button class="btn" id="close" type="button">' + ms('lock') + 'Tancar la sessió</button>' : '<button class="btn" id="reopen" type="button">' + ms('lock_open') + 'Reobrir</button>') +
+    '<button class="btn pri" id="xlsx" type="button">' + ms('download') + 'Descarregar per a CSEC (.xlsx)</button><button class="btn" id="csv" type="button">' + ms('csv') + 'CSV</button>' + (B.cescUrl ? '<a class="btn" href="' + esc(B.cescUrl) + '" target="_blank" rel="noopener">' + ms('open_in_new') + 'Obrir CSEC</a>' : '') + '<a class="btn ghost" href="' + esc(r.sheetUrl) + '" target="_blank" rel="noopener">' + ms('table_view') + 'Full de càlcul</a></div></div>' +
+    '<div class="card" style="margin-top:16px;padding:0;overflow-x:auto"><table class="tbl"><thead><tr><th>Núm.</th><th>Alumne</th><th>Estat</th><th>Progrés</th><th class="noprint"></th></tr></thead><tbody>' + st.map(function (s) {
+      var chip = s.state === 'acabat' ? '<span class="chip ok">' + ms('check') + 'Acabat</span>' : s.state === 'en curs' ? '<span class="chip run">Responent</span>' : '<span class="chip off">Pendent</span>';
+      return '<tr><td class="num">' + s.num + '</td><td><b>' + esc(s.nom) + '</b></td><td>' + chip + '</td><td class="num small">' + s.progress + ' / ' + s.total + ' <span class="mini"><i style="width:' + Math.round(s.progress / s.total * 100) + '%"></i></span></td><td class="noprint" style="text-align:right">' + (s.state !== 'pendent' ? '<button class="btn sm ghost" data-reset="' + s.num + '" type="button">' + ms('restart_alt') + 'Reiniciar</button>' : '') + '</td></tr>';
+    }).join('') + '</tbody></table></div>' +
+    '<div class="row" style="margin:18px 0 40px;justify-content:flex-end"><button class="btn danger sm" id="del" type="button">' + ms('delete') + 'Esborrar la sessió i les dades</button></div>';
+  var b;
+  if ((b = $('#proj'))) b.onclick = function () { projector(m); };
+  if ((b = $('#cards'))) b.onclick = function () { cards(m); };
+  if ((b = $('#close'))) b.onclick = function () { modal('Tancar la sessió?', '<p>L\'alumnat ja no podrà entrar ni modificar respostes. Les dades es conserven i es pot reobrir.</p>' + (run ? '<div class="note warn">' + ms('warning') + '<span>Hi ha ' + run + ' alumnes que encara estan responent.</span></div>' : ''), [{ t: 'Cancel·lar', v: false }, { t: 'Tancar', v: true, cls: 'pri' }]).then(function (y) { if (y) tcall('tSetState', m.code, 'tancada').then(function () { loadSession(); }); }); };
+  if ((b = $('#reopen'))) b.onclick = function () { tcall('tSetState', m.code, 'oberta').then(function () { loadSession(); }); };
+  if ((b = $('#ip'))) b.onclick = function () { tcall('tSetItem', m.code, m.item - 1).then(function () { loadSession(); }); };
+  if ((b = $('#in'))) b.onclick = function () { tcall('tSetItem', m.code, m.item + 1).then(function () { loadSession(); }); };
+  $('#xlsx').onclick = function () { exportData(m, 'xlsx'); };
+  $('#csv').onclick = function () { exportData(m, 'csv'); };
+  $('#del').onclick = function () { modal('Esborrar la sessió?', '<p>S\'esborraran definitivament totes les respostes d\'aquest grup. Descarregueu abans el fitxer si el necessiteu.</p>', [{ t: 'Cancel·lar', v: false }, { t: 'Esborrar', v: true, cls: 'danger' }]).then(function (y) { if (y) tcall('tDelete', m.code).then(function (r) { if (r.ok) { toast('Sessió esborrada.'); home(); } else toast(r.error); }); }); };
+  $$('[data-reset]').forEach(function (x) { x.onclick = function () {
+    var s = st.filter(function (q) { return q.num === +x.dataset.reset; })[0];
+    modal('Reiniciar ' + s.nom, '<p><b>Permetre tornar a entrar</b> conserva les respostes i deixa entrar des d\'un altre dispositiu (o tornar a obrir un qüestionari ja enviat).</p><p><b>Esborrar les respostes</b> el deixa com si no hagués començat.</p>', [{ t: 'Cancel·lar', v: null }, { t: 'Esborrar les respostes', v: 'tot', cls: 'danger' }, { t: 'Permetre tornar a entrar', v: 'acces', cls: 'pri' }]).then(function (k) { if (k) tcall('tReset', m.code, s.num, k).then(function (r) { toast(r.ok ? 'Fet.' : r.error); loadSession(); }); });
+  }; });
+}
+function exportData(m, fmt) {
+  tcall('tExport', m.code).then(function (r) {
+    if (!r.ok) return toast(r.error);
+    var rows = r.rows.map(function (row, i) { return i === 0 ? row : row.map(function (v) { return /^\d+$/.test(String(v)) ? Number(v) : v; }); });
+    var d = new Date(r.created), stamp = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    var base = ('CSEC ' + r.group + ' ' + stamp).replace(/[^\w\sÀ-ÿ.-]/g, '').replace(/\s+/g, ' ').trim();
+    if (fmt === 'xlsx' && window.XLSX) {
+      var wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Respostes');
+      var out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+      return download(new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), base + '.xlsx');
+    }
+    var csv = '﻿' + rows.map(function (row) { return row.map(function (v) { v = String(v == null ? '' : v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(';'); }).join('\r\n');
+    download(new Blob([csv], { type: 'text/csv;charset=utf-8' }), base + '.csv');
+  }).catch(function (e) { if (!e.handled) toast('Sense connexió.'); });
+}
+function download(blob, name) {
+  try { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 3000); toast('Fitxer descarregat: ' + name); }
+  catch (e) { toast('El navegador no ha permès la descàrrega. Obriu el full de càlcul i feu Fitxer > Baixa.'); }
+}
+function projector(m) {
+  var link = studentLink(m.code);
+  var ov = document.createElement('div'); ov.className = 'proj';
+  ov.innerHTML = '<button class="btn sm" id="pclose" type="button" style="position:fixed;top:16px;right:16px">' + ms('close') + 'Tancar</button><div class="in"><div id="qr" aria-label="Codi QR per entrar al qüestionari"></div><div><p class="muted" style="font-size:22px;margin:0">' + esc(m.group) + '</p><div class="code">' + esc(m.code) + '</div><ol style="margin-top:22px"><li>Escaneja el codi QR amb la tauleta o l\'ordinador.</li><li>Si no pots, obre l\'enllaç que et donarà el docent i escriu el codi.</li><li>Toca el teu nom' + (m.ident === 'codi' ? ' i escriu el teu codi personal' : '') + '.</li></ol><p class="small muted" style="word-break:break-all;margin-top:16px">' + esc(link) + '</p></div></div>';
+  document.body.appendChild(ov);
+  try { new QRCode($('#qr'), { text: link, width: 760, height: 760, correctLevel: QRCode.CorrectLevel.M }); } catch (e) { $('#qr').innerHTML = '<p class="muted" style="max-width:260px">No s\'ha pogut generar el codi QR. Feu servir l\'enllaç.</p>'; }
+  $('#pclose').onclick = function () { ov.remove(); };
+  try { if (ov.requestFullscreen) ov.requestFullscreen().catch(function () { }); } catch (e) { }
+}
+function cards(m) {
+  tcall('tCards', m.code).then(function (r) {
+    if (!r.ok) return toast(r.error);
+    var ov = document.createElement('div'); ov.className = 'proj'; ov.style.display = 'block';
+    ov.innerHTML = '<div class="row noprint" style="justify-content:space-between;max-width:1000px;margin:0 auto 16px"><div><h2>Targetes d\'accés · ' + esc(r.group) + '</h2><p class="small muted" style="margin:4px 0 0">Imprimiu-les, retalleu-les i doneu-ne una a cada alumne. Recolliu-les en acabar.</p></div><div class="row"><button class="btn pri" id="pp" type="button">' + ms('print') + 'Imprimir</button><button class="btn" id="pc" type="button">' + ms('close') + 'Tancar</button></div></div><div class="cards" style="max-width:1000px;margin:0 auto">' + r.students.map(function (s) { return '<div class="acard"><div class="tiny muted">' + esc(r.group) + ' · codi de sessió ' + esc(m.code) + '</div><b>' + esc(s.nom) + '</b><div class="tiny muted" style="margin-top:6px">El teu codi personal</div><div class="p">' + esc(s.pin) + '</div></div>'; }).join('') + '</div>';
+    document.body.appendChild(ov);
+    $('#pc').onclick = function () { ov.remove(); };
+    $('#pp').onclick = function () { try { window.print(); } catch (e) { toast('Feu servir la impressió del navegador (Ctrl+P).'); } };
+  }).catch(function () { });
+}
+
+/* ====================================================================== INICI */
+if (!window.google || !google.script) { errorScreen('Cal obrir-ho des de Google', 'Aquesta pàgina funciona com a aplicació web d\'Apps Script.'); return; }
+if (B.view === 'teacher') teacherStart(); else studentStart();
+})();
+</script>
+</body>
+</html>
